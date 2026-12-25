@@ -38,12 +38,12 @@ This document transparently records the AI tools used to build ShowUp V1, the co
 ## 4. My Own Modifications, Verification & Decisions
 
 ### What I reviewed or changed myself
-- [x] Tested the UI and iterated on layout/color choices (frosted-glass cards, blue-hour recap card, Coffee / Tea Fund naming, Squad `Info` button).
-- [ ] Apply `supabase/migrations/0001_initial_schema.sql` to my Supabase project and add environment keys on Vercel *(pending deployment)*.
+- [x] Tested the UI and iterated on layout/color choices (frosted-glass cards, blue-hour recap card, Coffee / Tea Fund naming, Squad `Info` button, SVG favicon).
+- [x] Applied `supabase/migrations/0001_initial_schema.sql` to my Supabase project, added the required `authenticated` table `GRANT`s, replaced `gen_random_bytes` with built-in `gen_random_uuid()` in `create_squad_with_member`, and deployed with live Supabase + Gemini env vars on Vercel.
 
 ### Manual testing performed
 - [x] Checked desktop layout and mobile responsive viewport (~400px width) in the browser.
-- [ ] Test joining a squad and sharing a workout across two browser sessions in Live Supabase Mode *(update with actual result after connecting Supabase)*.
+- [x] Verified `/api/health` returns `supabaseConfigured: true` and `geminiConfigured: true`, live Gemini AI comeback responses work, and joining a squad + reacting to check-ins work in Live Supabase Mode. *(Also verify posting a shared workout from Window A to Window B before final submission if not yet checked.)*
 
 ### Product decisions & next improvements
 - **Why I kept V1 small:**

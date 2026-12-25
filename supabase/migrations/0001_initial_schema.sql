@@ -183,10 +183,10 @@ begin
     values (v_user_id, 'Friend', 'F');
   end if;
 
-  -- Generate unambiguous 6-char uppercase invite code
+  -- Generate unambiguous 6-char uppercase invite code (no schema-specific extension dependency)
   loop
     v_attempts := v_attempts + 1;
-    v_code := upper(substr(encode(gen_random_bytes(5), 'hex'), 1, 6));
+    v_code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
     exit when not exists (select 1 from public.squads where invite_code = v_code) or v_attempts > 10;
   end loop;
 
@@ -243,6 +243,15 @@ begin
   return v_squad;
 end;
 $$;
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.profiles to authenticated;
+grant select, insert, update, delete on public.fitness_preferences to authenticated;
+grant select, insert, update, delete on public.weekly_goals to authenticated;
+grant select, insert, update, delete on public.squads to authenticated;
+grant select, insert, update, delete on public.squad_memberships to authenticated;
+grant select, insert, update, delete on public.activity_logs to authenticated;
+grant select, insert, update, delete on public.activity_reactions to authenticated;
 
 grant execute on function public.create_squad_with_member(text, integer) to authenticated;
 grant execute on function public.join_squad_by_code(text) to authenticated;

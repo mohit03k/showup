@@ -79,6 +79,15 @@ interface ShowUpContextValue {
 
 const ShowUpContext = createContext<ShowUpContextValue | null>(null);
 
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof Error && err.message) return err.message;
+  if (err && typeof err === "object" && "message" in err) {
+    const msg = (err as { message?: unknown }).message;
+    if (typeof msg === "string" && msg.trim()) return msg;
+  }
+  return fallback;
+}
+
 export function ShowUpProvider({ children }: { children: React.ReactNode }) {
   const supabaseAvailable = useMemo(() => isSupabaseConfigured(), []);
   const [ready, setReady] = useState(false);
@@ -137,13 +146,16 @@ export function ShowUpProvider({ children }: { children: React.ReactNode }) {
     if (!activeProfile) {
       const { data: createdProfile, error: createErr } = await supabase
         .from("profiles")
-        .insert({
-          id: userId,
-          display_name: "Friend",
-          avatar_initials: "FR",
-          avatar_color: pickAvatarColor(userId),
-          onboarding_completed: false,
-        })
+        .upsert(
+          {
+            id: userId,
+            display_name: "Friend",
+            avatar_initials: "FR",
+            avatar_color: pickAvatarColor(userId),
+            onboarding_completed: false,
+          },
+          { onConflict: "id" }
+        )
         .select("*")
         .single();
       if (createErr) throw createErr;
@@ -161,13 +173,16 @@ export function ShowUpProvider({ children }: { children: React.ReactNode }) {
     if (!activePrefs) {
       const { data: createdPrefs, error: prefsErr } = await supabase
         .from("fitness_preferences")
-        .insert({
-          user_id: userId,
-          experience_level: "beginner",
-          preferred_activity: "walking",
-          available_minutes: 15,
-          weekly_goal_sessions: 3,
-        })
+        .upsert(
+          {
+            user_id: userId,
+            experience_level: "beginner",
+            preferred_activity: "walking",
+            available_minutes: 15,
+            weekly_goal_sessions: 3,
+          },
+          { onConflict: "user_id" }
+        )
         .select("*")
         .single();
       if (prefsErr) throw prefsErr;
@@ -229,14 +244,16 @@ export function ShowUpProvider({ children }: { children: React.ReactNode }) {
     }
 
     // Fetch own + shared squad activity logs
-    const filterClause = activeSquad
-      ? `user_id.eq.${userId},and(squad_id.eq.${activeSquad.id},shared_with_squad.eq.true)`
-      : `user_id.eq.${userId}`;
+    const activitiesQuery = activeSquad
+      ? supabase
+          .from("activity_logs")
+          .select("*")
+          .or(
+            `user_id.eq.${userId},and(squad_id.eq.${activeSquad.id},shared_with_squad.eq.true)`
+          )
+      : supabase.from("activity_logs").select("*").eq("user_id", userId);
 
-    const { data: rawActivities, error: actErr } = await supabase
-      .from("activity_logs")
-      .select("*")
-      .or(filterClause)
+    const { data: rawActivities, error: actErr } = await activitiesQuery
       .order("completed_at", { ascending: false })
       .limit(100);
 
@@ -316,9 +333,10 @@ export function ShowUpProvider({ children }: { children: React.ReactNode }) {
       } catch (err) {
         if (!cancelled) {
           setError(
-            err instanceof Error
-              ? err.message
-              : "Could not connect to live backend. Using isolated Demo Mode."
+            extractErrorMessage(
+              err,
+              "Could not connect to live backend. Using isolated Demo Mode."
+            )
           );
           setMode("demo");
           const demo = loadDemoState();
@@ -407,9 +425,7 @@ export function ShowUpProvider({ children }: { children: React.ReactNode }) {
           applyDemoState(loadDemoState());
         }
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to switch mode."
-        );
+        setError(extractErrorMessage(err, "Failed to switch mode."));
       } finally {
         setIsLoading(false);
       }
