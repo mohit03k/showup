@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+:root {
+  /* Exact required assessment tokens — applied with restrained visual proportions */
+  --bg: #050706;
+  --glow-top: #101a10;
+  --card: #0e1410;
+  --card-elevated: #151f16;
+  --card-sheet: #0e1410;
+  --accent: #b7ff00;
+  --text-primary: #f4f7f2;
+  --text-secondary: #a4aea5;
+  --text-tertiary: #6d766e;
+  --btn-primary-text: #101800;
+  --border-card: rgba(255, 255, 255, 0.09);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-glow: var(--glow-top);
+  --color-card: var(--card);
+  --color-card-elevated: var(--card-elevated);
+  --color-accent: var(--accent);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-on-accent: var(--btn-primary-text);
+  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
+}
+
+html,
+body {
+  background-color: #020302;
+  color: var(--text-primary);
+  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+/* Predominantly near-black canvas with only a whisper of the top atmospheric token */
+.showup-canvas {
+  background-color: var(--bg);
+  background-image: radial-gradient(
+    ellipse 85% 220px at 50% -60px,
+    rgba(16, 26, 16, 0.55) 0%,
+    rgba(16, 26, 16, 0.12) 55%,
+    transparent 100%
+  );
+}
+
+/* Layered frosted-glass surfaces built on the PDF's #0E1410 / #151F16 tokens */
+.showup-surface {
+  background-color: rgba(14, 20, 16, 0.52);
+  backdrop-filter: saturate(160%) blur(22px);
+  -webkit-backdrop-filter: saturate(160%) blur(22px);
+  border: 1px solid var(--border-card);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.showup-surface-elevated {
+  background-color: rgba(21, 31, 22, 0.58);
+  backdrop-filter: saturate(165%) blur(24px);
+  -webkit-backdrop-filter: saturate(165%) blur(24px);
+  border: 1px solid var(--border-card);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Primary action: solid lime used sparingly for the single clear CTA per screen */
+.showup-btn-primary {
+  background-color: var(--accent);
+  color: var(--btn-primary-text);
+  border-radius: 14px;
+  font-weight: 700;
+  min-height: 50px;
+  letter-spacing: -0.01em;
+  transition: transform 140ms ease-out, opacity 140ms ease-out;
+}
+
+.showup-btn-primary:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.showup-btn-primary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Secondary action: quiet neutral surface with thin hairline border */
+.showup-btn-secondary {
+  background-color: rgba(255, 255, 255, 0.03);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  font-weight: 600;
+  min-height: 48px;
+  transition: transform 140ms ease-out, background-color 140ms ease-out;
+}
+
+.showup-btn-secondary:active:not(:disabled) {
+  transform: scale(0.975);
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+.showup-btn-secondary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Small pill action — reserved for key compact triggers */
+.showup-pill-action {
+  background-color: var(--accent);
+  color: var(--btn-primary-text);
+  border-radius: 9999px;
+  font-weight: 700;
+  min-height: 36px;
+  transition: transform 140ms ease-out;
+}
+
+.showup-pill-action:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* Frosted glass used strictly for floating navigation & overlays */
+.showup-glass-nav {
+  background-color: rgba(14, 20, 16, 0.62);
+  backdrop-filter: saturate(180%) blur(26px);
+  -webkit-backdrop-filter: saturate(180%) blur(26px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 36px rgba(0, 0, 0, 0.48);
+}
+
+.showup-input {
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  color: var(--text-primary);
+  min-height: 48px;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+}
+
+.showup-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.showup-input:focus {
+  outline: none;
+  border-color: rgba(183, 255, 0, 0.55);
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.showup-hairline {
+  border-color: var(--border-hairline);
+}
+
+/* Hide scrollbars inside phone canvas */
+::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+}
+
+[data-vaul-drawer] {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,23 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# Next.js build output
+/.next/
+/out/
+
+# Local environment secrets
+.env
+.env.local
+.env*.local
+
+# Debug & system files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+*:Zone.Identifier
+*.pdf
+*.tsbuildinfo
+next-env.d.ts
